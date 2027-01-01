@@ -24,7 +24,7 @@ LOCATIONS = [
     "Dandenong South"
 ]
 
-SEARCH_QUERY = "help desk support"
+SEARCH_QUERY = "support"
 
 MAX_JOBS = 35
 MAX_SEARCH_RESULTS = 15
