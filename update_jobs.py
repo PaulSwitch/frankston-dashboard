@@ -286,7 +286,7 @@ def has_suitable_experience(title, description):
 
     for pattern in nursing_patterns + management_patterns + senior_patterns + healthcare_exclusions:
         if re.search(pattern, title_text):
-        return False
+            return False
 
     # Reject positions explicitly requiring 3 or more years.
     negative_patterns = [
