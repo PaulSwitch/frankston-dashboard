@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T00:19:14.833844+11:00",
+  "generatedAt": "2027-01-02T00:29:14.017440+11:00",
   "source": "ViewJobs",
   "searchLocations": [
     "Carrum Downs",
@@ -11,61 +11,5 @@
   "searchRadiusKm": 15,
   "searchesCompleted": 5,
   "searchesFailed": 0,
-  "jobs": [
-    {
-      "statusLabel": "Advertised · Entry level",
-      "title": "Delivery Driver - MORDIALLOC",
-      "employer": "Dominos Pizza Enterprises",
-      "location": "Mordialloc, VIC",
-      "pay": "",
-      "description": "If you're craving to be part of the most cutting-edge pizza squad in Australia and New Zealand, you're in the perfect spot! Whether you're after a chill gig for some extra cash or looking to kickstart a 'pizza-powered' career, your chance to dive into the world of Domino's and experience the hype of a fast, fun workplace might just be a couple of clicks away! The Domino’s Difference Domino’s discounts: we offer generous in-store discounts for ...",
-      "source": "ViewJobs",
-      "url": "https://www.viewjobs.com.au/listing/b8b45aaa-aa62-4d82-9023-67c412942c2b?utm_source=other&utm_medium=ai_agent&utm_campaign=mcp",
-      "lastChecked": "02 January 2027, 12:19 AM"
-    },
-    {
-      "statusLabel": "Advertised · Entry level",
-      "title": "Delivery Driver - HAMPTON PARK (VIC)",
-      "employer": "Dominos Pizza Enterprises",
-      "location": "Victoria",
-      "pay": "",
-      "description": "If you're craving to be part of the most cutting-edge pizza squad in Australia and New Zealand, you're in the perfect spot! Whether you're after a chill gig for some extra cash or looking to kickstart a 'pizza-powered' career, your chance to dive into the world of Domino's and experience the hype of a fast, fun workplace might just be a couple of clicks away! The Domino’s Difference Domino’s discounts: we offer generous in-store discounts for ...",
-      "source": "ViewJobs",
-      "url": "https://www.viewjobs.com.au/listing/3a04c0db-25c5-4f49-a372-6d7dfe8533b9?utm_source=other&utm_medium=ai_agent&utm_campaign=mcp",
-      "lastChecked": "02 January 2027, 12:19 AM"
-    },
-    {
-      "statusLabel": "Advertised · Entry level",
-      "title": "Delivery Driver - SEAFORD VIC",
-      "employer": "Dominos Pizza Enterprises",
-      "location": "Seaford, VIC",
-      "pay": "",
-      "description": "If you're craving to be part of the most cutting-edge pizza squad in Australia and New Zealand, you're in the perfect spot! Whether you're after a chill gig for some extra cash or looking to kickstart a 'pizza-powered' career, your chance to dive into the world of Domino's and experience the hype of a fast, fun workplace might just be a couple of clicks away! The Domino’s Difference Domino’s discounts: we offer generous in-store discounts for ...",
-      "source": "ViewJobs",
-      "url": "https://www.viewjobs.com.au/listing/f634c842-47a6-495f-98d9-f40cfc229a7f?utm_source=other&utm_medium=ai_agent&utm_campaign=mcp",
-      "lastChecked": "02 January 2027, 12:19 AM"
-    },
-    {
-      "statusLabel": "Advertised · Entry level",
-      "title": "Delivery Driver - FRANKSTON (VIC)",
-      "employer": "Dominos Pizza Enterprises",
-      "location": "Victoria",
-      "pay": "",
-      "description": "If you're craving to be part of the most cutting-edge pizza squad in Australia and New Zealand, you're in the perfect spot! Whether you're after a chill gig for some extra cash or looking to kickstart a 'pizza-powered' career, your chance to dive into the world of Domino's and experience the hype of a fast, fun workplace might just be a couple of clicks away! The Domino’s Difference Domino’s discounts: we offer generous in-store discounts for ...",
-      "source": "ViewJobs",
-      "url": "https://www.viewjobs.com.au/listing/c40fd830-171f-4c7b-a86d-8e160711b68e?utm_source=other&utm_medium=ai_agent&utm_campaign=mcp",
-      "lastChecked": "02 January 2027, 12:19 AM"
-    },
-    {
-      "statusLabel": "Advertised · Entry level",
-      "title": "Delivery Driver - KEYSBOROUGH SOUTH",
-      "employer": "Dominos Pizza Enterprises",
-      "location": "Victoria",
-      "pay": "",
-      "description": "If you're craving to be part of the most cutting-edge pizza squad in Australia and New Zealand, you're in the perfect spot! Whether you're after a chill gig for some extra cash or looking to kickstart a 'pizza-powered' career, your chance to dive into the world of Domino's and experience the hype of a fast, fun workplace might just be a couple of clicks away! The Domino’s Difference Domino’s discounts: we offer generous in-store discounts for ...",
-      "source": "ViewJobs",
-      "url": "https://www.viewjobs.com.au/listing/d83a6e18-fad9-4f48-ad46-c2fea6068077?utm_source=other&utm_medium=ai_agent&utm_campaign=mcp",
-      "lastChecked": "02 January 2027, 12:19 AM"
-    }
-  ]
+  "jobs": []
 }
