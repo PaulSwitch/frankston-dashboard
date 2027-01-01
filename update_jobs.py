@@ -28,10 +28,7 @@ PAGE_SIZE = 20
 MAX_JOBS = 10
 MAX_DETAILS_TO_CHECK = 60
 
-SEARCH_QUERY = (
-    "entry level trainee junior "
-    "no experience training provided"
-)
+SEARCH_QUERY = "jobs"
 
 
 def log(message):
