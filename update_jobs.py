@@ -240,6 +240,7 @@ def has_suitable_experience(title, description):
 
     positive = [
         "no experience required",
+        "Team Members - Carrum Downs",
         "no previous experience",
         "no prior experience",
         "experience not required",
