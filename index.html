@@ -63,9 +63,7 @@ h1 {
   align-items: center;
 }
 
-.countdown strong {
-  font-size: 48px;
-}
+.countdown strong { font-size: 48px; }
 
 .top {
   display: grid;
@@ -91,7 +89,7 @@ h1 {
   font-size: 15px;
 }
 
-/* JOB SECTION */
+/* JOBS AREA */
 
 .jobs {
   flex: 1;
@@ -101,16 +99,14 @@ h1 {
   overflow: hidden;
 }
 
-/* STATIONARY HEADING */
-
 .jobs-heading {
   flex: 0 0 55px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  background: #20334b;
   position: relative;
   z-index: 2;
-  background: #20334b;
 }
 
 .jobs-heading h2 {
@@ -123,8 +119,6 @@ h1 {
   font-size: 16px;
 }
 
-/* SCROLLING WINDOW BELOW HEADING */
-
 .jobs-window {
   flex: 1;
   min-height: 0;
@@ -134,38 +128,97 @@ h1 {
 }
 
 .job-list {
-  animation: scroll 55s linear infinite;
+  display: flex;
+  flex-direction: column;
 }
 
-.job-list:hover {
+.job-list.scrolling {
+  animation: scroll 100s linear infinite;
+}
+
+.job-list.scrolling:hover {
   animation-play-state: paused;
 }
 
-.job {
-  display: flex;
-  align-items: center;
-  padding: 14px 4px;
+.job-card {
+  padding: 15px 8px;
   border-bottom: 1px solid #40546a;
-  gap: 15px;
-  min-height: 72px;
+  display: flex;
+  gap: 16px;
+  min-height: 135px;
 }
 
-.number {
+.job-number {
   color: #55c5a4;
+  font-size: 23px;
   font-weight: bold;
-  font-size: 21px;
-  width: 35px;
+  min-width: 32px;
+}
+
+.job-content { flex: 1; }
+
+.job-status {
+  color: #55c5a4;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 6px;
+  text-transform: uppercase;
 }
 
 .job-title {
   font-size: 21px;
   font-weight: bold;
+  margin-bottom: 8px;
 }
 
-.job-location {
-  color: #afc6df;
+.job-detail {
+  color: #c2d3e4;
   font-size: 15px;
-  margin-top: 4px;
+  margin: 4px 0;
+}
+
+.job-pay {
+  color: #55c5a4;
+  font-size: 19px;
+  font-weight: bold;
+  margin: 7px 0;
+}
+
+.job-description {
+  color: #e0e9f2;
+  font-size: 15px;
+  line-height: 1.35;
+  margin: 6px 0;
+}
+
+.job-link {
+  display: inline-block;
+  color: #75d6b5;
+  font-weight: bold;
+  font-size: 15px;
+  text-decoration: none;
+  margin-top: 7px;
+}
+
+.job-link:hover { text-decoration: underline; }
+
+.job-checked {
+  color: #91a9c4;
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+.feed-status {
+  color: #91a9c4;
+  font-size: 12px;
+  text-align: right;
+  padding-top: 5px;
+}
+
+.no-jobs {
+  color: #c2d3e4;
+  padding: 30px;
+  font-size: 18px;
 }
 
 @keyframes scroll {
@@ -185,7 +238,6 @@ h1 {
 </head>
 
 <body>
-
 <div class="dashboard">
 
 <header>
@@ -193,7 +245,6 @@ h1 {
     <h1>FRANKSTON</h1>
     <div class="muted">YOUR LOCAL INFORMATION DASHBOARD</div>
   </div>
-
   <div>
     <div class="clock" id="clock">--:--</div>
     <div class="date" id="date">Loading...</div>
@@ -204,7 +255,7 @@ h1 {
   <div>
     <div class="muted">COUNTDOWN TO THE END OF 2027</div>
     <div>
-      <strong id="days">365</strong>
+      <strong id="days">--</strong>
       <span class="muted">DAYS LEFT</span>
     </div>
   </div>
@@ -212,7 +263,6 @@ h1 {
 </section>
 
 <div class="top">
-
   <section class="panel">
     <div class="muted">FRANKSTON WEATHER</div>
     <div class="weather-temp">
@@ -229,35 +279,31 @@ h1 {
       <div>Loading...</div>
     </div>
   </section>
-
 </div>
 
 <section class="panel jobs">
-
   <div class="jobs-heading">
     <h2>LOCAL JOB OPPORTUNITIES</h2>
-    <span>NO EXPERIENCE</span>
+    <span>NO EXPERIENCE REQUIRED</span>
   </div>
 
   <div class="jobs-window">
     <div class="job-list" id="jobList">
-      <div class="job">
-        <div class="number">01</div>
-        <div>
-          <div class="job-title">Loading opportunities</div>
-          <div class="job-location">Carrum Downs and surrounding suburbs</div>
-        </div>
+      <div class="no-jobs">
+        Connecting to verified vacancy service...
       </div>
     </div>
   </div>
 
+  <div class="feed-status" id="feedStatus">
+    Vacancy data not yet connected
+  </div>
 </section>
 
 </div>
 
 <script>
-
-// CLOCK AND DATE
+const MELBOURNE = 'Australia/Melbourne';
 
 function updateClock() {
   const now = new Date();
@@ -267,7 +313,7 @@ function updateClock() {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true,
-      timeZone: 'Australia/Melbourne'
+      timeZone: MELBOURNE
     });
 
   document.getElementById('date').textContent =
@@ -276,27 +322,26 @@ function updateClock() {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
-      timeZone: 'Australia/Melbourne'
+      timeZone: MELBOURNE
     });
 
-  const end = new Date('2028-01-01T00:00:00+11:00');
-  const melbourneDate = new Date(
-    now.toLocaleString('en-US', {
-      timeZone: 'Australia/Melbourne'
-    })
+  const parts = new Intl.DateTimeFormat('en-AU', {
+    timeZone: MELBOURNE,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric'
+  }).formatToParts(now);
+
+  const get = type => Number(parts.find(p => p.type === type).value);
+
+  const today = Date.UTC(
+    get('year'), get('month') - 1, get('day')
   );
 
-  const today = new Date(
-    melbourneDate.getFullYear(),
-    melbourneDate.getMonth(),
-    melbourneDate.getDate()
-  );
+  const end = Date.UTC(2028, 0, 1);
+  const days = Math.max(0, Math.round((end - today) / 86400000));
 
-  const finish = new Date(2028, 0, 1);
-  const remaining = Math.ceil((finish - today) / 86400000);
-
-  document.getElementById('days').textContent =
-    Math.max(0, remaining);
+  document.getElementById('days').textContent = days;
 }
 
 updateClock();
@@ -306,51 +351,22 @@ setInterval(updateClock, 1000);
 // WEATHER
 
 const weatherIcons = {
-  0: '☀️',
-  1: '🌤️',
-  2: '⛅',
-  3: '☁️',
-  45: '🌫️',
-  48: '🌫️',
-  51: '🌦️',
-  53: '🌦️',
-  55: '🌧️',
-  61: '🌧️',
-  63: '🌧️',
-  65: '🌧️',
-  71: '🌨️',
-  73: '🌨️',
-  75: '❄️',
-  80: '🌦️',
-  81: '🌧️',
-  82: '⛈️',
-  95: '⛈️',
-  96: '⛈️',
-  99: '⛈️'
+  0:'☀️', 1:'🌤️', 2:'⛅', 3:'☁️',
+  45:'🌫️', 48:'🌫️', 51:'🌦️', 53:'🌦️',
+  55:'🌧️', 61:'🌧️', 63:'🌧️', 65:'🌧️',
+  71:'🌨️', 73:'🌨️', 75:'❄️',
+  80:'🌦️', 81:'🌧️', 82:'⛈️',
+  95:'⛈️', 96:'⛈️', 99:'⛈️'
 };
 
 const weatherDescriptions = {
-  0: 'Clear sky',
-  1: 'Mainly clear',
-  2: 'Partly cloudy',
-  3: 'Overcast',
-  45: 'Fog',
-  48: 'Fog',
-  51: 'Light drizzle',
-  53: 'Drizzle',
-  55: 'Heavy drizzle',
-  61: 'Light rain',
-  63: 'Rain',
-  65: 'Heavy rain',
-  71: 'Light snow',
-  73: 'Snow',
-  75: 'Heavy snow',
-  80: 'Rain showers',
-  81: 'Rain showers',
-  82: 'Heavy showers',
-  95: 'Thunderstorms',
-  96: 'Thunderstorms',
-  99: 'Heavy thunderstorms'
+  0:'Clear sky', 1:'Mainly clear', 2:'Partly cloudy',
+  3:'Overcast', 45:'Fog', 48:'Fog',
+  51:'Light drizzle', 53:'Drizzle', 55:'Heavy drizzle',
+  61:'Light rain', 63:'Rain', 65:'Heavy rain',
+  71:'Light snow', 73:'Snow', 75:'Heavy snow',
+  80:'Rain showers', 81:'Rain showers', 82:'Heavy showers',
+  95:'Thunderstorms', 96:'Thunderstorms', 99:'Heavy thunderstorms'
 };
 
 async function loadWeather() {
@@ -363,7 +379,6 @@ async function loadWeather() {
       '&timezone=Australia%2FMelbourne&forecast_days=5';
 
     const response = await fetch(url);
-
     if (!response.ok) throw Error('Weather unavailable');
 
     const data = await response.json();
@@ -407,46 +422,131 @@ loadWeather();
 setInterval(loadWeather, 30 * 60 * 1000);
 
 
-// JOB VACANCIES
-// SAMPLE ENTRIES ONLY - replace with verified live vacancies.
+// JOB VACANCY FEED
+// The automated service will publish jobs.json in this repository.
 
-const jobs = [
-  ['General Labourer', 'Dandenong South'],
-  ['Trade Assistant', 'Carrum Downs'],
-  ['Factory Hand', 'Carrum Downs'],
-  ['Production Assistant', 'Carrum Downs'],
-  ['Restoration Technician', 'Carrum Downs'],
-  ['Meat Processing Worker', 'Dandenong South'],
-  ['Recycling Worker', 'Dandenong South'],
-  ['Retail Team Member', 'Carrum Downs'],
-  ['Restaurant Team Member', 'Frankston'],
-  ['Hospitality Crew Member', 'Frankston']
-];
+const JOBS_URL = './jobs.json';
+const JOB_REFRESH = 15 * 60 * 1000;
 
-function renderJobs() {
-
-  const html = jobs.map((job, index) => `
-    <div class="job">
-      <div class="number">
-        ${String(index + 1).padStart(2, '0')}
-      </div>
-      <div>
-        <div class="job-title">${job[0]}</div>
-        <div class="job-location">
-          ${job[1]} · Sample listing - verify vacancy
-        </div>
-      </div>
-    </div>
-  `).join('');
-
-  // Duplicate list for continuous scrolling
-  document.getElementById('jobList').innerHTML = html + html;
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[char]);
 }
 
-renderJobs();
+function renderJobs(jobs) {
+  const list = document.getElementById('jobList');
+
+  const validJobs = (jobs || []).filter(job =>
+    job.title && job.employer && job.location &&
+    job.url && /^https:\/\//i.test(job.url)
+  ).slice(0, 10);
+
+  if (!validJobs.length) {
+    list.classList.remove('scrolling');
+    list.innerHTML = `
+      <div class="no-jobs">
+        No verified vacancies are currently available.
+        Please check back shortly.
+      </div>`;
+    return;
+  }
+
+  const cards = validJobs.map((job, index) => `
+    <article class="job-card">
+      <div class="job-number">
+        ${String(index + 1).padStart(2, '0')}
+      </div>
+      <div class="job-content">
+        <div class="job-status">
+          ${escapeHTML(job.statusLabel || 'Advertised · Check details')}
+        </div>
+        <div class="job-title">
+          ${escapeHTML(job.title)}
+        </div>
+        <div class="job-detail">
+          Employer: ${escapeHTML(job.employer)}
+        </div>
+        <div class="job-detail">
+          Location: ${escapeHTML(job.location)}
+        </div>
+        ${job.pay ? `<div class="job-pay">${escapeHTML(job.pay)}</div>` : ''}
+        <div class="job-description">
+          ${escapeHTML(job.description || '')}
+        </div>
+        <a class="job-link"
+           href="${escapeHTML(job.url)}"
+           target="_blank" rel="noopener">
+          VIEW VACANCY ON ${escapeHTML(job.source || 'EMPLOYER WEBSITE')} →
+        </a>
+        <div class="job-checked">
+          Last checked: ${escapeHTML(job.lastChecked || 'See listing')}
+        </div>
+      </div>
+    </article>
+  `).join('');
+
+  // Duplicate cards for continuous scrolling.
+  list.classList.remove('scrolling');
+  list.innerHTML = cards + cards;
+
+  if (validJobs.length > 1) {
+    requestAnimationFrame(() => {
+      list.classList.add('scrolling');
+    });
+  }
+}
+
+async function loadJobs() {
+  const status = document.getElementById('feedStatus');
+
+  try {
+    const response = await fetch(
+      JOBS_URL + '?updated=' + Date.now(),
+      { cache: 'no-store' }
+    );
+
+    if (!response.ok) throw Error('Vacancy feed not available');
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.jobs)) {
+      throw Error('Invalid vacancy feed');
+    }
+
+    renderJobs(data.jobs);
+
+    const checked = data.generatedAt
+      ? new Date(data.generatedAt).toLocaleString('en-AU', {
+          timeZone: MELBOURNE
+        })
+      : 'Unknown';
+
+    status.textContent =
+      'Vacancies checked: ' + checked +
+      ' · Next check in 15 minutes';
+
+  } catch (error) {
+    status.textContent =
+      'Vacancy feed not connected · Last successful data retained where available';
+
+    if (!document.getElementById('jobList').children.length) {
+      document.getElementById('jobList').innerHTML = `
+        <div class="no-jobs">
+          Automated vacancy service is being configured.
+          Verified vacancies will appear here once connected.
+        </div>`;
+    }
+  }
+}
+
+loadJobs();
+setInterval(loadJobs, JOB_REFRESH);
 
 </script>
-
 </body>
 </html>
-
