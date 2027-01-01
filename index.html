@@ -444,7 +444,7 @@ function renderJobs(jobs) {
   const validJobs = (jobs || []).filter(job =>
     job.title && job.employer && job.location &&
     job.url && /^https:\/\//i.test(job.url)
-  ).slice(0, 10);
+  ).slice(0, 25);
 
   if (!validJobs.length) {
     list.classList.remove('scrolling');
