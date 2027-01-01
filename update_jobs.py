@@ -2,51 +2,38 @@
 import json
 import re
 import urllib.request
+import urllib.error
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
-# ==========================================
-# FRANKSTON DASHBOARD - VIEWJOBS UPDATER
-# Personal use only
-# ==========================================
+# Frankston Dashboard - ViewJobs updater
+# Runs twice daily through GitHub Actions.
 
 API_URL = "https://www.viewjobs.com.au/api/mcp"
 TIMEZONE = ZoneInfo("Australia/Melbourne")
-OUTPUT = Path("jobs.json")
 
 LOCATIONS = [
-    "Carrum Downs",
-    "Frankston",
-    "Seaford",
-    "Cranbourne",
-    "Melbourne",
-    "Dandenong South"
+    "Carrum Downs, Victoria",
+    "Frankston, Victoria",
+    "Seaford, Victoria",
+    "Cranbourne, Victoria",
+    "Dandenong South, Victoria"
 ]
 
 SEARCH_QUERY = (
-    "entry level no experience required "
+    "entry level jobs no experience required "
     "training provided trainee junior"
 )
 
-MAX_JOBS = 35
-MAX_SEARCH_RESULTS = 15
+OUTPUT = Path("jobs.json")
 
 
 def now():
     return datetime.now(TIMEZONE)
 
 
-def log(message):
-    print(f"[{now():%H:%M:%S}] {message}", flush=True)
-
-
-# ==========================================
-# VIEWJOBS CONNECTION
-# ==========================================
-
 def rpc_request(payload, session_id=None, protocol=None):
-
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json, text/event-stream"
@@ -67,35 +54,35 @@ def rpc_request(payload, session_id=None, protocol=None):
 
     with urllib.request.urlopen(request, timeout=60) as response:
         body = response.read().decode("utf-8")
-        session = response.headers.get("Mcp-Session-Id")
-        content_type = response.headers.get("Content-Type", "")
+        sid = response.headers.get("Mcp-Session-Id")
 
     if not body.strip():
-        return {}, session
+        return {}, sid
 
-    if "text/event-stream" in content_type:
+    if "text/event-stream" in response.headers.get(
+        "Content-Type", ""
+    ):
         messages = []
 
         for line in body.splitlines():
             if line.startswith("data:"):
-                try:
-                    messages.append(
-                        json.loads(line[5:].strip())
-                    )
-                except json.JSONDecodeError:
-                    continue
+                data = line[5:].strip()
+                if data:
+                    try:
+                        messages.append(json.loads(data))
+                    except json.JSONDecodeError:
+                        pass
 
         if not messages:
-            raise RuntimeError("Empty ViewJobs response")
+            raise RuntimeError("Empty MCP response")
 
-        return messages[-1], session
+        return messages[-1], sid
 
-    return json.loads(body), session
+    return json.loads(body), sid
 
 
 def connect():
-
-    payload = {
+    initialize = {
         "jsonrpc": "2.0",
         "id": 1,
         "method": "initialize",
@@ -104,19 +91,19 @@ def connect():
             "capabilities": {},
             "clientInfo": {
                 "name": "frankston-dashboard",
-                "version": "2.0"
+                "version": "1.0"
             }
         }
     }
 
-    result, session = rpc_request(payload)
+    result, session = rpc_request(initialize)
 
     if result.get("error"):
         raise RuntimeError(str(result["error"]))
 
-    protocol = result.get(
-        "result", {}
-    ).get("protocolVersion", "2025-03-26")
+    protocol = result.get("result", {}).get(
+        "protocolVersion", "2025-03-26"
+    )
 
     rpc_request(
         {
@@ -131,7 +118,6 @@ def connect():
 
 
 def call_tool(name, arguments, session, protocol):
-
     payload = {
         "jsonrpc": "2.0",
         "id": 2,
@@ -150,16 +136,13 @@ def call_tool(name, arguments, session, protocol):
     result = result.get("result", {})
 
     if result.get("isError"):
-        raise RuntimeError(str(result.get("content", result)))
+        raise RuntimeError(str(result))
 
     return result
 
 
-# ==========================================
-# RESPONSE PROCESSING
-# ==========================================
-
 def unpack(result):
+    """Extract structured data or JSON text from MCP results."""
 
     structured = result.get("structuredContent")
 
@@ -167,23 +150,20 @@ def unpack(result):
         return structured
 
     for item in result.get("content", []):
-
         if item.get("type") == "text":
-
-            content = item.get("text", "")
-
+            text = item.get("text", "")
             try:
-                return json.loads(content)
+                return json.loads(text)
             except json.JSONDecodeError:
-                return {"text": content}
+                return {"text": text}
 
     return result
 
 
 def find_job_list(data):
+    """Find job cards in the returned response."""
 
     if isinstance(data, list):
-
         if data and all(
             isinstance(item, dict)
             and ("title" in item or "name" in item)
@@ -193,32 +173,75 @@ def find_job_list(data):
 
         for item in data:
             found = find_job_list(item)
-
             if found:
                 return found
 
     if isinstance(data, dict):
-
         for key in ("jobs", "results", "items"):
-
             value = data.get(key)
-
             if isinstance(value, list):
                 return value
 
         for value in data.values():
-
             if isinstance(value, (dict, list)):
                 found = find_job_list(value)
-
                 if found:
                     return found
 
     return []
 
 
-def get_job_details(job_id, session, protocol):
+def get_text(value):
+    if isinstance(value, str):
+        return value
 
+    if isinstance(value, dict):
+        return json.dumps(value, ensure_ascii=False)
+
+    return ""
+
+
+def has_suitable_experience(description):
+    text = description.lower()
+
+    positive = [
+        "no experience required",
+        "no previous experience",
+        "no prior experience",
+        "experience not required",
+        "experience is not required",
+        "full training provided",
+        "training provided",
+        "on-the-job training",
+        "on the job training",
+        "comprehensive training",
+        "entry level",
+        "entry-level",
+        "trainee",
+        "junior position",
+        "willing to train",
+        "no experience necessary"
+    ]
+
+    negative = [
+        "minimum 2 years experience",
+        "minimum 3 years experience",
+        "at least 2 years experience",
+        "at least 3 years experience",
+        "previous experience essential",
+        "experience is essential",
+        "experience required",
+        "must have experience",
+        "demonstrated experience required"
+    ]
+
+    if any(term in text for term in negative):
+        return False
+
+    return any(term in text for term in positive)
+
+
+def get_full_job(job_id, session, protocol):
     result = call_tool(
         "get_job",
         {"id": job_id},
@@ -229,137 +252,18 @@ def get_job_details(job_id, session, protocol):
     return unpack(result)
 
 
-# ==========================================
-# LOCATION VERIFICATION
-# ==========================================
-
-def normalise_location(value):
-
-    value = str(value or "").lower()
-
-    value = re.sub(
-        r"\b(victoria|vic)\b",
-        " ",
-        value
-    )
-
-    value = re.sub(r"\b\d{4}\b", " ", value)
-
-    value = re.sub(r"[^a-z ]", " ", value)
-
-    return " ".join(value.split())
-
-
-def approved_location(value):
-
-    location = normalise_location(value)
-
-    for approved in LOCATIONS:
-
-        pattern = (
-            r"(?<![a-z])"
-            + re.escape(approved.lower())
-            + r"(?![a-z])"
-        )
-
-        if re.search(pattern, location):
-            return approved
-
-    return None
-
-
-# ==========================================
-# EXPERIENCE VERIFICATION
-# ==========================================
-
-POSITIVE_TERMS = [
-    "no experience required",
-    "no previous experience",
-    "no prior experience",
-    "experience not required",
-    "experience is not required",
-    "no experience necessary",
-    "training provided",
-    "full training",
-    "on the job training",
-    "on-the-job training",
-    "comprehensive training",
-    "willing to train",
-    "entry level",
-    "entry-level",
-    "trainee",
-    "junior position",
-    "junior role"
-]
-
-NEGATIVE_TERMS = [
-    "minimum 2 years experience",
-    "minimum 3 years experience",
-    "at least 2 years experience",
-    "at least 3 years experience",
-    "previous experience essential",
-    "experience is essential",
-    "must have experience",
-    "demonstrated experience required"
-]
-
-
-def suitable_experience(description):
-
-    text = re.sub(
-        r"[-–—]",
-        " ",
-        str(description or "").lower()
-    )
-
-    text = " ".join(text.split())
-
-    if any(term in text for term in NEGATIVE_TERMS):
-        return False
-
-    return any(
-        term in text for term in POSITIVE_TERMS
-    )
-
-
-def training_provided(description):
-
-    text = str(description or "").lower()
-
-    terms = [
-        "training provided",
-        "full training",
-        "on-the-job training",
-        "on the job training",
-        "comprehensive training",
-        "willing to train"
-    ]
-
-    return any(term in text for term in terms)
-
-
-# ==========================================
-# BUILD VACANCY RECORD
-# ==========================================
-
 def process_job(card, session, protocol):
-
     job_id = card.get("id")
 
     if not job_id:
         return None
 
-    details = get_job_details(
-        job_id,
-        session,
-        protocol
-    )
+    details = get_full_job(job_id, session, protocol)
 
     if not isinstance(details, dict):
         return None
 
     metadata = details.get("metadata", {})
-
     if not isinstance(metadata, dict):
         metadata = {}
 
@@ -371,48 +275,7 @@ def process_job(card, session, protocol):
     )
 
     if isinstance(description, dict):
-        description = json.dumps(description)
-
-    description = str(description)
-
-    title = (
-        card.get("title")
-        or details.get("title")
-        or ""
-    )
-
-    employer = (
-        card.get("employer")
-        or card.get("company")
-        or metadata.get("company")
-        or metadata.get("employer")
-        or details.get("employer")
-        or ""
-    )
-
-    location = (
-        card.get("location")
-        or card.get("town")
-        or metadata.get("location")
-        or metadata.get("town")
-        or details.get("location")
-        or ""
-    )
-
-    # Reject any vacancy outside our five locations.
-    approved = approved_location(location)
-
-    if not approved:
-        log(f"Rejected location: {location}")
-        return None
-
-    if not title or not employer:
-        log("Rejected: missing title or employer")
-        return None
-
-    if not suitable_experience(description):
-        log(f"Rejected experience requirements: {title}")
-        return None
+        description = get_text(description)
 
     status = str(
         details.get("status", metadata.get("status", ""))
@@ -421,26 +284,54 @@ def process_job(card, session, protocol):
     if "expired" in status or "closed" in status:
         return None
 
-    url = (
-        card.get("url")
-        or details.get("url")
+    if not has_suitable_experience(description):
+        return None
+
+    title = card.get("title", "")
+    employer = (
+        card.get("employer")
+        or card.get("company")
+        or metadata.get("company")
+        or metadata.get("employer")
         or ""
     )
 
-    if not isinstance(url, str):
+    location = (
+        card.get("location")
+        or card.get("town")
+        or metadata.get("location")
+        or metadata.get("town")
+        or ""
+    )
+
+    url = card.get("url") or details.get("url") or ""
+
+    if not title or not employer or not location:
         return None
 
     if not url.startswith("https://"):
         return None
 
-    # Preserve the genuine advertised application URL.
+    if "viewjobs.com.au/" not in url:
+        return None
 
-    pay = (
-        card.get("pay")
-        or metadata.get("salary")
-        or metadata.get("pay")
-        or ""
+    description = re.sub(r"\s+", " ", description).strip()
+
+    if len(description) > 450:
+        description = description[:447] + "..."
+
+    training = any(
+        phrase in description.lower()
+        for phrase in [
+            "training provided",
+            "on-the-job training",
+            "on the job training",
+            "full training",
+            "willing to train"
+        ]
     )
+
+    pay = card.get("pay") or ""
 
     if not pay:
         low = metadata.get("pay_range_low")
@@ -451,158 +342,94 @@ def process_job(card, session, protocol):
         elif low:
             pay = f"From ${low}"
 
-    description = re.sub(
-        r"\s+",
-        " ",
-        description
-    ).strip()
-
-    if len(description) > 450:
-        description = description[:447] + "..."
-
-    training = training_provided(description)
-
     return {
         "statusLabel": (
             "Advertised · Training provided"
             if training
-            else "Advertised · No experience required"
+            else "Advertised · Entry level"
         ),
         "title": title,
         "employer": employer,
-        "location": approved,
+        "location": location,
         "pay": pay,
         "description": description,
         "source": "ViewJobs",
         "url": url,
-        "lastChecked": now().strftime(
-            "%d %B %Y, %I:%M %p"
-        )
+        "lastChecked": now().strftime("%d %B %Y, %I:%M %p")
     }
 
 
-# ==========================================
-# MAIN SEARCH
-# ==========================================
-
 def main():
-
-    log("Starting Frankston vacancy update")
+    print("Starting Frankston vacancy update")
 
     session, protocol = connect()
 
     found = {}
-    successful_searches = 0
+    search_count = 0
 
     for location in LOCATIONS:
+        print("Searching:", location)
 
-        log(f"Searching: {location}")
-
-        try:
-
-            result = call_tool(
-                "search_jobs",
-                {
-                    "query": SEARCH_QUERY,
-                    "place": location,
-                    "sort": "relevance",
-                    "page_size": MAX_SEARCH_RESULTS
-                },
-                session,
-                protocol
-            )
-
-            data = unpack(result)
-            cards = find_job_list(data)
-
-            successful_searches += 1
-
-            log(f"Found {len(cards)} results for {location}")
-
-            for card in cards:
-
-                if isinstance(card, dict):
-
-                    job_id = card.get("id")
-
-                    if job_id:
-                        found[job_id] = card
-
-        except Exception as error:
-
-            log(f"Search failed for {location}: {error}")
-
-    if successful_searches == 0:
-        raise RuntimeError(
-            "All ViewJobs searches failed. Existing jobs.json preserved."
+        result = call_tool(
+            "search_jobs",
+            {
+                "query": SEARCH_QUERY,
+                "place": location,
+                "sort": "date",
+                "page_size": 20
+            },
+            session,
+            protocol
         )
 
-    log(f"Total unique advertisements: {len(found)}")
+        data = unpack(result)
+        cards = find_job_list(data)
+
+        print("Found", len(cards), "advertisements")
+
+        for card in cards:
+            job_id = card.get("id")
+            if job_id:
+                found[job_id] = card
+
+        search_count += 1
+
+    print("Unique advertisements:", len(found))
 
     verified = []
-    seen = set()
 
-    for job_id, card in found.items():
-
-        if len(verified) >= MAX_JOBS:
-            break
-
+    # Retrieve full descriptions and verify requirements.
+    for job_id, card in list(found.items())[:40]:
         try:
+            job = process_job(card, session, protocol)
 
-            job = process_job(
-                card,
-                session,
-                protocol
-            )
+            if job:
+                verified.append(job)
+                print("Suitable:", job["title"])
 
-            if not job:
-                continue
-
-            identity = (
-                job["title"].lower().strip(),
-                job["employer"].lower().strip(),
-                job["location"].lower().strip()
-            )
-
-            if identity in seen:
-                continue
-
-            seen.add(identity)
-            verified.append(job)
-
-            log(
-                "ACCEPTED: "
-                + job["title"]
-                + " | "
-                + job["employer"]
-                + " | "
-                + job["location"]
-            )
+            if len(verified) >= 10:
+                break
 
         except Exception as error:
-
-            log(f"Skipped job {job_id}: {error}")
+            print("Skipping advertisement:", error)
 
     output = {
         "generatedAt": now().isoformat(),
         "source": "ViewJobs",
         "searchLocations": LOCATIONS,
-        "searchesCompleted": successful_searches,
+        "searchesCompleted": search_count,
         "jobs": verified
     }
 
     OUTPUT.write_text(
-        json.dumps(
-            output,
-            indent=2,
-            ensure_ascii=False
-        ),
+        json.dumps(output, indent=2, ensure_ascii=False),
         encoding="utf-8"
     )
 
-    log(f"Saved {len(verified)} qualifying vacancies")
-    log("Vacancy update completed successfully")
+    print("Saved", len(verified), "verified vacancies")
+    print("Update completed:", output["generatedAt"])
 
 
 if __name__ == "__main__":
     main()
+
