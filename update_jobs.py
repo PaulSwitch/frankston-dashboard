@@ -28,7 +28,7 @@ SEARCH_QUERY = (
     "training provided trainee junior"
 )
 
-MAX_JOBS = 10
+MAX_JOBS = 30
 MAX_SEARCH_RESULTS = 5
 
 
