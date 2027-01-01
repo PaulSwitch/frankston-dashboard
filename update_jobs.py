@@ -239,41 +239,41 @@ def has_suitable_experience(title, description):
     text = f"{title} {description}".lower()
 
     positive = [
-     #   "no experience required",
+        "no experience required",
         "Team Members - Carrum Downs",
-      #  "no previous experience",
-      #  "no prior experience",
-      #  "experience not required",
-      #  "experience is not required",
-      #  "no experience necessary",
-      #  "training provided",
-      #  "full training",
-      #  "on-the-job training",
-      #  "on the job training",
-      #  "comprehensive training",
-      #  "entry level",
-      #  "entry-level",
-      #  "trainee",
-      #  "Delivery Driver",
-      #  "junior position",
+        "no previous experience",
+        "no prior experience",
+        "experience not required",
+        "experience is not required",
+        "no experience necessary",
+        "training provided",
+        "full training",
+        "on-the-job training",
+        "on the job training",
+        "comprehensive training",
+        "entry level",
+        "entry-level",
+        "trainee",
+        "Delivery Driver",
+        "junior position",
         "willing to train"
     ]
 
     negative_patterns = [
-     #   r"minimum\s+[2-9]\s+years?",
-     #   r"at least\s+[2-9]\s+years?",
-     #  r"previous experience essential",
-     #  r"experience is essential",
-     #  r"must have experience",
-     #   r"demonstrated experience required",
-     #   r"several years of experience",
-     #  r"extensive experience required"
+        r"minimum\s+[2-9]\s+years?",
+        r"at least\s+[2-9]\s+years?",
+        r"previous experience essential",
+        r"experience is essential",
+        r"must have experience",
+        r"demonstrated experience required",
+        r"several years of experience",
+       r"extensive experience required"
     ]
 
     # Reject clearly stated substantial experience requirements.
     for pattern in negative_patterns:
         if re.search(pattern, text):
-            return False
+            return True
 
     return any(term in text for term in positive)
 
