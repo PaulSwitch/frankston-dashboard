@@ -28,8 +28,8 @@ SEARCH_QUERY = (
     "training provided trainee junior"
 )
 
-MAX_JOBS = 30
-MAX_SEARCH_RESULTS = 5
+MAX_JOBS = 35
+MAX_SEARCH_RESULTS = 15
 
 
 def now():
@@ -504,7 +504,7 @@ def main():
                 {
                     "query": SEARCH_QUERY,
                     "place": location,
-                    "sort": "date",
+                    "sort": "location",
                     "page_size": MAX_SEARCH_RESULTS
                 },
                 session,
