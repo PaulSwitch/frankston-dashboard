@@ -253,6 +253,7 @@ def has_suitable_experience(title, description):
         "entry level",
         "entry-level",
         "trainee",
+        "Delivery Driver",
         "junior position",
         "willing to train"
     ]
