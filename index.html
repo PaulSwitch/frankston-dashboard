@@ -5,8 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frankston Information Dashboard</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   background: #101b2b;
@@ -14,38 +16,184 @@ body {
   font-family: Arial, sans-serif;
   overflow: hidden;
 }
-.dashboard { padding: 34px; height: 100vh; display: flex; flex-direction: column; gap: 20px; }
-header { display:flex; justify-content:space-between; align-items:center; }
-h1 { font-size:42px; margin:0; letter-spacing:2px; }
-.muted { color:#91a9c4; }
-.clock { font-size:42px; font-weight:bold; text-align:right; }
-.date { text-align:right; color:#91a9c4; font-size:18px; }
-.panel { background:#20334b; border-radius:16px; padding:22px; }
-.countdown { display:flex; justify-content:space-between; align-items:center; }
-.countdown strong { font-size:55px; }
-.top { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-.weather-temp { font-size:45px; font-weight:bold; }
-.forecast { display:flex; justify-content:space-between; gap:10px; margin-top:12px; }
-.forecast div { text-align:center; color:#c2d3e4; font-size:16px; }
-.jobs { flex:1; overflow:hidden; min-height:0; }
-.job-list { animation:scroll 55s linear infinite; }
-.job { display:flex; align-items:center; padding:13px 4px; border-bottom:1px solid #40546a; gap:15px; }
-.number { color:#55c5a4; font-weight:bold; font-size:21px; width:35px; }
-.job-title { font-size:22px; font-weight:bold; }
-.job-location { color:#aFC6DF; font-size:16px; margin-top:4px; }
+
+.dashboard {
+  padding: 30px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 {
+  font-size: 42px;
+  margin: 0;
+  letter-spacing: 2px;
+}
+
+.muted { color: #91a9c4; }
+
+.clock {
+  font-size: 42px;
+  font-weight: bold;
+  text-align: right;
+}
+
+.date {
+  text-align: right;
+  color: #91a9c4;
+  font-size: 17px;
+}
+
+.panel {
+  background: #20334b;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.countdown {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.countdown strong {
+  font-size: 48px;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.weather-temp {
+  font-size: 43px;
+  font-weight: bold;
+}
+
+.forecast {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.forecast div {
+  text-align: center;
+  color: #c2d3e4;
+  font-size: 15px;
+}
+
+/* JOB SECTION */
+
+.jobs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* STATIONARY HEADING */
+
+.jobs-heading {
+  flex: 0 0 55px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  background: #20334b;
+}
+
+.jobs-heading h2 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.jobs-heading span {
+  color: #55c5a4;
+  font-size: 16px;
+}
+
+/* SCROLLING WINDOW BELOW HEADING */
+
+.jobs-window {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  border-top: 1px solid #40546a;
+}
+
+.job-list {
+  animation: scroll 55s linear infinite;
+}
+
+.job-list:hover {
+  animation-play-state: paused;
+}
+
+.job {
+  display: flex;
+  align-items: center;
+  padding: 14px 4px;
+  border-bottom: 1px solid #40546a;
+  gap: 15px;
+  min-height: 72px;
+}
+
+.number {
+  color: #55c5a4;
+  font-weight: bold;
+  font-size: 21px;
+  width: 35px;
+}
+
+.job-title {
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.job-location {
+  color: #afc6df;
+  font-size: 15px;
+  margin-top: 4px;
+}
+
 @keyframes scroll {
-  0% { transform:translateY(0); }
-  100% { transform:translateY(-50%); }
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+
+@media (max-width: 900px) {
+  .dashboard { padding: 18px; gap: 10px; }
+  h1 { font-size: 30px; }
+  .clock { font-size: 30px; }
+  .jobs-heading h2 { font-size: 19px; }
+  .job-title { font-size: 17px; }
+  .countdown strong { font-size: 36px; }
 }
 </style>
 </head>
+
 <body>
+
 <div class="dashboard">
+
 <header>
   <div>
     <h1>FRANKSTON</h1>
     <div class="muted">YOUR LOCAL INFORMATION DASHBOARD</div>
   </div>
+
   <div>
     <div class="clock" id="clock">--:--</div>
     <div class="date" id="date">Loading...</div>
@@ -55,98 +203,250 @@ h1 { font-size:42px; margin:0; letter-spacing:2px; }
 <section class="panel countdown">
   <div>
     <div class="muted">COUNTDOWN TO THE END OF 2027</div>
-    <div><strong id="days">364</strong> <span class="muted">DAYS LEFT</span></div>
+    <div>
+      <strong id="days">365</strong>
+      <span class="muted">DAYS LEFT</span>
+    </div>
   </div>
   <div style="color:#55c5a4;font-size:23px">2027</div>
 </section>
 
 <div class="top">
+
   <section class="panel">
     <div class="muted">FRANKSTON WEATHER</div>
-    <div class="weather-temp"><span id="temp">--</span>° <span id="weatherIcon">🌤️</span></div>
+    <div class="weather-temp">
+      <span id="temp">--</span>°
+      <span id="weatherIcon">🌤️</span>
+    </div>
     <div id="conditions">Loading weather...</div>
     <div class="muted" id="highlow">Today's forecast</div>
   </section>
+
   <section class="panel">
     <div class="muted">FIVE-DAY FORECAST</div>
     <div class="forecast" id="forecast">
       <div>Loading...</div>
     </div>
   </section>
+
 </div>
 
 <section class="panel jobs">
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <h2 style="margin:0">LOCAL JOB OPPORTUNITIES</h2>
-    <span style="color:#55c5a4">NO EXPERIENCE REQUIRED</span>
+
+  <div class="jobs-heading">
+    <h2>LOCAL JOB OPPORTUNITIES</h2>
+    <span>NO EXPERIENCE</span>
   </div>
-  <div class="job-list" id="jobList">
-    <div class="job"><div class="number">01</div><div><div class="job-title">Job listings loading</div><div class="job-location">Carrum Downs and surrounding suburbs</div></div></div>
+
+  <div class="jobs-window">
+    <div class="job-list" id="jobList">
+      <div class="job">
+        <div class="number">01</div>
+        <div>
+          <div class="job-title">Loading opportunities</div>
+          <div class="job-location">Carrum Downs and surrounding suburbs</div>
+        </div>
+      </div>
+    </div>
   </div>
+
 </section>
+
 </div>
 
 <script>
-const $ = id => document.getElementById(id);
+
+// CLOCK AND DATE
 
 function updateClock() {
   const now = new Date();
-  $('clock').textContent = now.toLocaleTimeString('en-AU', {
-    hour:'numeric', minute:'2-digit', hour12:true
-  });
-  $('date').textContent = now.toLocaleDateString('en-AU', {
-    weekday:'long', day:'numeric', month:'long', year:'numeric'
-  });
-  const end = new Date(2028,0,1);
-  $('days').textContent = Math.max(0,Math.ceil((end-now)/86400000));
+
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('en-AU', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'Australia/Melbourne'
+    });
+
+  document.getElementById('date').textContent =
+    now.toLocaleDateString('en-AU', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'Australia/Melbourne'
+    });
+
+  const end = new Date('2028-01-01T00:00:00+11:00');
+  const melbourneDate = new Date(
+    now.toLocaleString('en-US', {
+      timeZone: 'Australia/Melbourne'
+    })
+  );
+
+  const today = new Date(
+    melbourneDate.getFullYear(),
+    melbourneDate.getMonth(),
+    melbourneDate.getDate()
+  );
+
+  const finish = new Date(2028, 0, 1);
+  const remaining = Math.ceil((finish - today) / 86400000);
+
+  document.getElementById('days').textContent =
+    Math.max(0, remaining);
 }
+
 updateClock();
-setInterval(updateClock,1000);
+setInterval(updateClock, 1000);
+
+
+// WEATHER
+
+const weatherIcons = {
+  0: '☀️',
+  1: '🌤️',
+  2: '⛅',
+  3: '☁️',
+  45: '🌫️',
+  48: '🌫️',
+  51: '🌦️',
+  53: '🌦️',
+  55: '🌧️',
+  61: '🌧️',
+  63: '🌧️',
+  65: '🌧️',
+  71: '🌨️',
+  73: '🌨️',
+  75: '❄️',
+  80: '🌦️',
+  81: '🌧️',
+  82: '⛈️',
+  95: '⛈️',
+  96: '⛈️',
+  99: '⛈️'
+};
+
+const weatherDescriptions = {
+  0: 'Clear sky',
+  1: 'Mainly clear',
+  2: 'Partly cloudy',
+  3: 'Overcast',
+  45: 'Fog',
+  48: 'Fog',
+  51: 'Light drizzle',
+  53: 'Drizzle',
+  55: 'Heavy drizzle',
+  61: 'Light rain',
+  63: 'Rain',
+  65: 'Heavy rain',
+  71: 'Light snow',
+  73: 'Snow',
+  75: 'Heavy snow',
+  80: 'Rain showers',
+  81: 'Rain showers',
+  82: 'Heavy showers',
+  95: 'Thunderstorms',
+  96: 'Thunderstorms',
+  99: 'Heavy thunderstorms'
+};
 
 async function loadWeather() {
   try {
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=-38.146&longitude=145.126&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Australia%2FMelbourne&forecast_days=5';
-    const r = await fetch(url);
-    if (!r.ok) throw Error('Weather unavailable');
-    const d = await r.json();
-    const code = d.current.weather_code;
-    const icons = {0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',80:'🌦️',81:'🌧️',82:'⛈️',95:'⛈️'};
-    $('temp').textContent = Math.round(d.current.temperature_2m);
-    $('weatherIcon').textContent = icons[code] || '🌤️';
-    $('conditions').textContent = 'Current conditions';
-    $('highlow').textContent = 'H ' + Math.round(d.daily.temperature_2m_max[0]) + '° · L ' + Math.round(d.daily.temperature_2m_min[0]) + '°';
-    $('forecast').innerHTML = d.daily.time.map((day,i) =>
-      `<div><b>${new Date(day+'T12:00:00').toLocaleDateString('en-AU',{weekday:'short'})}</b><div style="font-size:25px">${icons[d.daily.weather_code[i]]||'🌤️'}</div><div>${Math.round(d.daily.temperature_2m_max[i])}°</div><div>${Math.round(d.daily.temperature_2m_min[i])}°</div></div>`
-    ).join('');
-  } catch(e) {
-    $('conditions').textContent = 'Weather temporarily unavailable';
+    const url =
+      'https://api.open-meteo.com/v1/forecast' +
+      '?latitude=-38.146&longitude=145.126' +
+      '&current=temperature_2m,weather_code' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min' +
+      '&timezone=Australia%2FMelbourne&forecast_days=5';
+
+    const response = await fetch(url);
+
+    if (!response.ok) throw Error('Weather unavailable');
+
+    const data = await response.json();
+    const current = data.current;
+    const daily = data.daily;
+
+    document.getElementById('temp').textContent =
+      Math.round(current.temperature_2m);
+
+    document.getElementById('weatherIcon').textContent =
+      weatherIcons[current.weather_code] || '🌤️';
+
+    document.getElementById('conditions').textContent =
+      weatherDescriptions[current.weather_code] || 'Current conditions';
+
+    document.getElementById('highlow').textContent =
+      'H ' + Math.round(daily.temperature_2m_max[0]) +
+      '° · L ' + Math.round(daily.temperature_2m_min[0]) + '°';
+
+    document.getElementById('forecast').innerHTML =
+      daily.time.map((day, i) => `
+        <div>
+          <b>${new Date(day + 'T12:00:00').toLocaleDateString(
+            'en-AU', { weekday: 'short' }
+          )}</b>
+          <div style="font-size:24px">
+            ${weatherIcons[daily.weather_code[i]] || '🌤️'}
+          </div>
+          <div>${Math.round(daily.temperature_2m_max[i])}°</div>
+          <div>${Math.round(daily.temperature_2m_min[i])}°</div>
+        </div>
+      `).join('');
+
+  } catch (error) {
+    document.getElementById('conditions').textContent =
+      'Weather temporarily unavailable';
   }
 }
-loadWeather();
-setInterval(loadWeather,30*60*1000);
 
-// Replace this sample list with verified live vacancies before publishing.
+loadWeather();
+setInterval(loadWeather, 30 * 60 * 1000);
+
+
+// JOB VACANCIES
+// SAMPLE ENTRIES ONLY - replace with verified live vacancies.
+
 const jobs = [
- ['General Labourer','Dandenong South','Verify vacancy'],
- ['Trade Assistant','Carrum Downs','Verify vacancy'],
- ['Factory Hand','Carrum Downs','Verify vacancy'],
- ['Production Assistant','Carrum Downs','Verify vacancy'],
- ['Restoration Technician','Carrum Downs','Verify vacancy'],
- ['Meat Processing Worker','Dandenong South','Verify vacancy'],
- ['Recycling Worker','Dandenong South','Verify vacancy'],
- ['Retail Team Member','Carrum Downs','Verify vacancy'],
- ['Restaurant Team Member','Frankston','Verify vacancy'],
- ['Hospitality Crew Member','Frankston','Verify vacancy']
+  ['General Labourer', 'Dandenong South'],
+  ['Trade Assistant', 'Carrum Downs'],
+  ['Factory Hand', 'Carrum Downs'],
+  ['Production Assistant', 'Carrum Downs'],
+  ['Restoration Technician', 'Carrum Downs'],
+  ['Meat Processing Worker', 'Dandenong South'],
+  ['Recycling Worker', 'Dandenong South'],
+  ['Retail Team Member', 'Carrum Downs'],
+  ['Restaurant Team Member', 'Frankston'],
+  ['Hospitality Crew Member', 'Frankston']
 ];
 
 function renderJobs() {
-  const html = jobs.map((j,i) =>
-    `<div class="job"><div class="number">${String(i+1).padStart(2,'0')}</div><div><div class="job-title">${j[0]}</div><div class="job-location">${j[1]} · ${j[2]}</div></div></div>`
-  ).join('');
-  $('jobList').innerHTML = html + html;
+
+  const html = jobs.map((job, index) => `
+    <div class="job">
+      <div class="number">
+        ${String(index + 1).padStart(2, '0')}
+      </div>
+      <div>
+        <div class="job-title">${job[0]}</div>
+        <div class="job-location">
+          ${job[1]} · Sample listing - verify vacancy
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Duplicate list for continuous scrolling
+  document.getElementById('jobList').innerHTML = html + html;
 }
+
 renderJobs();
+
 </script>
+
 </body>
 </html>
 
