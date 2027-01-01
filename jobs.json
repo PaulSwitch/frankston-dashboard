@@ -1,13 +1,14 @@
 {
-  "generatedAt": "2027-01-01T17:02:24.958385+11:00",
+  "generatedAt": "2027-01-01T17:10:56.367258+11:00",
   "source": "ViewJobs",
   "searchLocations": [
     "Carrum Downs",
     "Frankston",
     "Seaford",
     "Cranbourne",
+    "Melbourne",
     "Dandenong South"
   ],
-  "searchesCompleted": 5,
+  "searchesCompleted": 6,
   "jobs": []
 }
