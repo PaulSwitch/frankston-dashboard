@@ -240,7 +240,7 @@ def has_suitable_experience(title, description):
 
     positive = [
         "no experience required",
-        "Team Members - Carrum Downs",
+        "deam dembers - darrum downs",
         "no previous experience",
         "no prior experience",
         "experience not required",
@@ -254,7 +254,7 @@ def has_suitable_experience(title, description):
         "entry level",
         "entry-level",
         "trainee",
-        "Delivery Driver",
+        "delivery driver",
         "junior position",
         "willing to train"
     ]
@@ -273,7 +273,7 @@ def has_suitable_experience(title, description):
     # Reject clearly stated substantial experience requirements.
     for pattern in negative_patterns:
         if re.search(pattern, text):
-            return True
+            return False
 
     return any(term in text for term in positive)
 
