@@ -251,7 +251,14 @@ def has_suitable_experience(title, description):
         r"\bclinical nurse\b",
         r"\bnurse unit manager\b",
     ]
-
+    # Exclude healthCare-specific positions.
+    healthcare_exclusions = [
+       r"\bmedical receptionist\b",
+       r"\ballied health assistant\b",
+       r"\bpathology collector\b",
+       r"\bhospital administration\b",
+       r"\bhospital administrator\b",
+  ]
     # Exclude management and senior leadership positions.
     management_patterns = [
         r"\bmanager\b",
@@ -268,9 +275,6 @@ def has_suitable_experience(title, description):
         r"\bdepartment manager\b",
     ]
 
-    for pattern in nursing_patterns + management_patterns:
-        if re.search(pattern, title_text):
-            return False
 
     # Exclude senior and advanced-level positions.
     senior_patterns = [
@@ -280,9 +284,9 @@ def has_suitable_experience(title, description):
         r"\bassociate director\b",
     ]
 
-    for pattern in senior_patterns:
-        if re.search(pattern, title_text):
-            return False
+    for pattern in nursing_patterns + management_patterns + senior_patterns + healthcare_exclusions:
+    if re.search(pattern, title_text):
+        return False
 
     # Reject positions explicitly requiring 3 or more years.
     negative_patterns = [
