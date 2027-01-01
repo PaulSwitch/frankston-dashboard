@@ -1,0 +1,68 @@
+
+name: Update Frankston Job Vacancies
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    # Melbourne daylight saving: 7am previous UTC day
+    - cron: '0 20 * * *'
+    # Melbourne standard time: 7am
+    - cron: '0 21 * * *'
+    # Melbourne daylight saving: 5pm
+    - cron: '0 6 * * *'
+    # Melbourne standard time: 5pm
+    - cron: '0 7 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  update-vacancies:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check Melbourne update time
+        id: schedule
+        run: |
+          python - <<'PY'
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          import os
+
+          now = datetime.now(ZoneInfo("Australia/Melbourne"))
+          allowed = now.hour in (7, 17)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"run_update={str(allowed).lower()}\n")
+
+          print("Melbourne time:", now)
+          print("Run update:", allowed)
+          PY
+
+      - name: Retrieve and filter vacancies
+        if: github.event_name == 'workflow_dispatch' || steps.schedule.outputs.run_update == 'true'
+        run: python update_jobs.py
+
+      - name: Save updated vacancies
+        if: github.event_name == 'workflow_dispatch' || steps.schedule.outputs.run_update == 'true'
+        run: |
+          git config user.name "Frankston Dashboard"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add jobs.json
+
+          if git diff --cached --quiet; then
+            echo "No changes to vacancy data."
+          else
+            git commit -m "Update local job vacancies"
+            git push
+          fi
