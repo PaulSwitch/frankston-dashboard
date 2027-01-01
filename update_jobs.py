@@ -20,6 +20,7 @@ LOCATIONS = [
     "Frankston",
     "Seaford",
     "Cranbourne",
+    "Melbourne",
     "Dandenong South"
 ]
 
