@@ -375,7 +375,7 @@ def main():
             {
                 "query": SEARCH_QUERY,
                 "place": location,
-                "sort": "date",
+                "sort": "newest",
                 "page_size": 20
             },
             session,
