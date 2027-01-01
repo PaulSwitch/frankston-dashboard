@@ -259,14 +259,14 @@ def has_suitable_experience(title, description):
     ]
 
     negative_patterns = [
-        r"minimum\s+[2-9]\s+years?",
-        r"at least\s+[2-9]\s+years?",
-        r"previous experience essential",
-        r"experience is essential",
-        r"must have experience",
-        r"demonstrated experience required",
-        r"several years of experience",
-        r"extensive experience required"
+     #   r"minimum\s+[2-9]\s+years?",
+     #   r"at least\s+[2-9]\s+years?",
+     #  r"previous experience essential",
+     #  r"experience is essential",
+     #  r"must have experience",
+     #   r"demonstrated experience required",
+     #   r"several years of experience",
+     #  r"extensive experience required"
     ]
 
     # Reject clearly stated substantial experience requirements.
