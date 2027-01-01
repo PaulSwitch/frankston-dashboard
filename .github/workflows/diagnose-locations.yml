@@ -1,0 +1,29 @@
+
+name: Diagnose ViewJobs Locations
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run ViewJobs diagnostic
+        run: python diagnose_locations.py
+
+      - name: Upload diagnostic results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: viewjobs-diagnostic
+          path: viewjobs_tools.json
+          if-no-files-found: ignore
