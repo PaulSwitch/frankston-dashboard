@@ -24,7 +24,10 @@ LOCATIONS = [
     "Dandenong South"
 ]
 
-SEARCH_QUERY = "jobs"
+SEARCH_QUERY = (
+    "entry level no experience required "
+    "training provided trainee junior"
+)
 
 MAX_JOBS = 35
 MAX_SEARCH_RESULTS = 15
