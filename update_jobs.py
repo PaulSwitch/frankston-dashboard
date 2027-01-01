@@ -509,10 +509,21 @@ def main():
                 protocol
             )
 
-            data = unpack(result)
-            cards = find_job_list(data)
+          data = unpack(result)
 
-            log(f"Found {len(cards)} advertisements")
+log("DEBUG: Response type: " + str(type(data).__name__))
+
+if isinstance(data, dict):
+    log("DEBUG: Response keys: " + str(list(data.keys())))
+
+log(
+    "DEBUG: RAW VIEWJOBS RESPONSE: "
+    + json.dumps(data, ensure_ascii=False)[:12000]
+)
+
+cards = find_job_list(data)
+
+log(f"Found {len(cards)} advertisements")
 
             for card in cards:
                 job_id = card.get("id")
