@@ -24,7 +24,7 @@ LOCATIONS = [
     "Dandenong South"
 ]
 
-SEARCH_QUERY = "support"
+SEARCH_QUERY = "jobs"
 
 MAX_JOBS = 35
 MAX_SEARCH_RESULTS = 15
