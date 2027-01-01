@@ -504,7 +504,7 @@ def main():
                 {
                     "query": SEARCH_QUERY,
                     "place": location,
-                    "sort": "location",
+                    "sort": "relevance",
                     "page_size": MAX_SEARCH_RESULTS
                 },
                 session,
