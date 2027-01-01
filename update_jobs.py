@@ -236,29 +236,72 @@ def get_details(job_id, session, protocol):
 
 
 
-def has_suitable_experience(title, description):
-    text = f"{title} {description}".lower()
 
-    negative_patterns = [
-        r"minimum\s+(?:[2-9]|\d{2,})\+?\s+years?",
-        r"at least\s+(?:[2-9]|\d{2,})\+?\s+years?",
-        r"previous experience essential",
-        r"experience is essential",
-        r"must have experience",
-        r"demonstrated experience required",
-        r"several years of experience",
-        r"extensive experience required",
-        r"significant experience required",
+def has_suitable_experience(title, description):
+    title_text = str(title).lower().strip()
+    text = f"{title_text} {description}".lower()
+
+    # Exclude nursing-specific positions.
+    nursing_patterns = [
+        r"\bnurse\b",
+        r"\bnursing\b",
+        r"\bregistered nurse\b",
+        r"\benrolled nurse\b",
+        r"\bnurse practitioner\b",
+        r"\bclinical nurse\b",
+        r"\bnurse unit manager\b",
     ]
 
-    # Reject jobs explicitly requiring substantial experience.
+    # Exclude management and senior leadership positions.
+    management_patterns = [
+        r"\bmanager\b",
+        r"\bmanagement\b",
+        r"\bgeneral manager\b",
+        r"\boperations manager\b",
+        r"\bteam leader\b",
+        r"\bsupervisor\b",
+        r"\bdirector\b",
+        r"\bhead of\b",
+        r"\bchief\b",
+        r"\bexecutive\b",
+        r"\bsenior manager\b",
+        r"\bdepartment manager\b",
+    ]
+
+    for pattern in nursing_patterns + management_patterns:
+        if re.search(pattern, title_text):
+            return False
+
+    # Exclude senior and advanced-level positions.
+    senior_patterns = [
+        r"\bsenior\b",
+        r"\bprincipal\b",
+        r"\blead developer\b",
+        r"\bassociate director\b",
+    ]
+
+    for pattern in senior_patterns:
+        if re.search(pattern, title_text):
+            return False
+
+    # Reject positions explicitly requiring 3 or more years.
+    negative_patterns = [
+        r"\bminimum\s+(?:of\s+)?(?:[3-9]|\d{2,})\+?\s+years?",
+        r"\bat least\s+(?:[3-9]|\d{2,})\+?\s+years?",
+        r"\b(?:3|4|5|6|7|8|9)\+?\s+years?\s+(?:of\s+)?experience\s+(?:is\s+)?(?:required|essential)",
+        r"\bextensive experience required\b",
+        r"\bsignificant experience required\b",
+        r"\bseveral years of experience\b",
+    ]
+
     for pattern in negative_patterns:
         if re.search(pattern, text):
             return False
 
-    # Don't reject jobs simply because experience requirements
-    # aren't mentioned in the advertisement.
+    # Allow entry-level, graduate and jobs requiring
+    # up to 2 years of experience.
     return True
+
 
 
 
