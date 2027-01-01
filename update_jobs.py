@@ -240,7 +240,6 @@ def has_suitable_experience(title, description):
 
     positive = [
         "no experience required",
-        "deam dembers - darrum downs",
         "no previous experience",
         "no prior experience",
         "experience not required",
@@ -254,7 +253,6 @@ def has_suitable_experience(title, description):
         "entry level",
         "entry-level",
         "trainee",
-        "delivery driver",
         "junior position",
         "willing to train"
     ]
